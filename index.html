@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sekolah Inklusi Tri Narapati - Management System</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #ff5e84;
+            --primary-color-hover: #e04b70;
+            --bg-light: #fff5f7;
+            --card-bg: #ffffff;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --border-color: #edf2f7;
+            --sidebar-width: 260px;
+            --font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
+        body { background-color: var(--bg-light); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+        /* LOGIN SCREEN (TANPA TEXT DEMO INFO) */
+        #login-screen {
+            width: 100%; display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe4e8 100%); min-height: 100vh;
+        }
+        .login-card {
+            background: #ffffff; padding: 40px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); width: 100%; max-width: 400px; text-align: center;
+        }
+        .login-card h2 { color: var(--primary-color); font-weight: 800; margin-bottom: 8px; }
+        .login-card p { color: var(--text-gray); font-size: 14px; margin-bottom: 24px; }
+
+        input, select, textarea {
+            width: 100%; padding: 10px 14px; margin-bottom: 10px;
+            border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; outline: none; background: #fff;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(255, 94, 132, 0.2);
+        }
+
+        button, .btn {
+            background: var(--primary-color); color: white; border: none; padding: 10px 16px;
+            border-radius: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 13px;
+        }
+        button:hover { background: var(--primary-color-hover); }
+        .btn-warning { background-color: #f59e0b !important; }
+        .btn-danger { background-color: #ef4444 !important; }
+        .btn-success { background-color: #10b981 !important; }
+        .btn-secondary { background-color: #64748b !important; }
+        .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+
+        /* APP LAYOUT */
+        #app-screen { display: flex; width: 100%; }
+
+        aside {
+            width: var(--sidebar-width); background: #ffffff; padding: 24px 16px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            border-right: 1px solid var(--border-color); position: fixed; height: 100vh; overflow-y: auto;
+        }
+        .brand-logo {
+            background: var(--primary-color); color: white; padding: 14px; border-radius: 16px;
+            display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+        }
+        .app-logo-img { width: 32px; height: 32px; object-fit: contain; border-radius: 6px; background: #fff; padding: 2px; }
+        
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .menu-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+            color: var(--text-gray); font-weight: 600; font-size: 14px; border-radius: 12px; cursor: pointer;
+        }
+        .menu-item:hover, .menu-item.active { background: var(--bg-light); color: var(--primary-color); }
+        .menu-item.active { background: var(--primary-color); color: white; }
+
+        main { margin-left: var(--sidebar-width); flex: 1; padding: 24px 36px; background-color: #fafbfc; min-height: 100vh; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+
+        .card { background: white; border-radius: 16px; padding: 24px; border: 1px solid var(--border-color); margin-bottom: 24px; }
+        .card h2 { margin-bottom: 16px; font-size: 18px; color: var(--text-dark); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        th { background: #f8fafc; color: var(--text-gray); font-weight: 700; }
+
+        .hidden { display: none !important; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* TAMPILAN MATRIKS KELOLA AKUN */
+        .access-matrix-box {
+            background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-top: 12px; margin-bottom: 16px;
+        }
+        .access-section-title { font-weight: 700; font-size: 13px; color: var(--primary-color); margin-bottom: 8px; display: block; border-bottom: 1px dashed var(--border-color); padding-bottom: 4px; }
+        .matrix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .matrix-item { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
+        .matrix-item input { width: auto; margin-bottom: 0; }
+
+        .student-filter-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+        .filter-btn { background: #ffffff; border: 1px solid var(--border-color); color: var(--text-dark); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; }
+        .filter-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+        .preview-img-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 50%; border: 1px solid #ddd; }
+        .admin-box { background: #fff8f9; border: 1px dashed var(--primary-color); padding: 16px; border-radius: 12px; margin-bottom: 20px; }
+        .report-download-card { border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; background: #ffffff; margin-bottom: 12px; }
+        .file-link { font-size: 11px; text-decoration: underline; color: var(--primary-color); cursor: pointer; display: block; margin-top: 2px; }
+        .user-profile-img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2 id="login-title-display">Sekolah Inklusi</h2>
+            <p id="login-subtitle-display">Tri Narapati - Portal System</p>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="Masukkan ID / Username..." required>
+                <button type="submit" style="width:100%;">Masuk Ke Sistem</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MAIN APP SCREEN -->
+    <div id="app-screen" class="hidden">
+        
+        <!-- SIDEBAR -->
+        <aside>
+            <div>
+                <div class="brand-logo">
+                    <img id="app-logo-display" src="https://via.placeholder.com/50/ff5e84/ffffff?text=TN" class="app-logo-img">
+                    <div>
+                        <h3 style="font-size: 14px;">Tri Narapati</h3>
+                        <span style="font-size: 11px; opacity: 0.9;">Sekolah Inklusi</span>
+                    </div>
+                </div>
+                <div class="menu-list" id="sidebar-menu-list"></div>
+            </div>
+
+            <div>
+                <div style="background:#f8fafc; padding:12px; border-radius:12px; display:flex; align-items:center; gap:10px;">
+                    <img id="user-display-photo" src="https://via.placeholder.com/100" class="user-profile-img">
+                    <div style="flex:1; overflow:hidden;">
+                        <h4 id="user-display-name" style="font-size: 13px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;">User Name</h4>
+                        <p id="user-display-role" style="font-size: 11px; color: var(--text-gray);">Role</p>
+                    </div>
+                </div>
+                <button class="btn-sm btn-secondary" onclick="openProfileModal()" style="width:100%; margin-top:8px;"><i class="fa-solid fa-user-pen"></i> Edit Profil Saya</button>
+                <div class="menu-item" onclick="logout()" style="color: #ef4444; margin-top: 4px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main>
+            <header>
+                <div style="font-size: 14px; color: var(--text-gray);"><i class="fa-solid fa-bars"></i> System Management</div>
+                <div style="font-size: 14px; font-weight: 600;">
+                    Selamat datang, <b id="top-user-name">User</b> 👋
+                </div>
+            </header>
+
+            <!-- TAB 1: BERANDA -->
+            <div id="tab-beranda" class="tab-content">
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center; background: linear-gradient(135deg, #fff0f3 0%, #ffe4e8 100%);">
+                    <div>
+                        <h1 id="home-title" style="font-size: 24px; color: var(--primary-color); margin-bottom: 8px;">Selamat Datang! 💕</h1>
+                        <p id="home-desc" style="color: var(--text-gray); max-width: 600px;">Portal Resmi Sistem Informasi Sekolah Inklusi Tri Narapati.</p>
+                    </div>
+                    <div>
+                        <img id="home-img" src="https://via.placeholder.com/150/ff5e84/ffffff?text=Tri+Narapati" style="width: 150px; height:120px; border-radius: 12px; object-fit: cover; border: 2px solid white;">
+                    </div>
+                </div>
+
+                <!-- ADMIN EDIT BERANDA -->
+                <div id="admin-home-editor" class="admin-box hidden">
+                    <h3>🛠️ [Admin] Edit Isi & Foto Beranda</h3>
+                    <label>Judul Beranda:</label>
+                    <input type="text" id="edit-home-title">
+                    
+                    <label>Teks Pengumuman/Deskripsi:</label>
+                    <textarea id="edit-home-desc" rows="3"></textarea>
+
+                    <label>Upload Gambar / Foto Beranda Baru:</label>
+                    <input type="file" id="edit-home-img-file" accept="image/*">
+
+                    <button onclick="saveHomeContent()">Simpan Perubahan Beranda</button>
+                </div>
+            </div>
+
+            <!-- TAB 2: DATA SISWA -->
+            <div id="tab-data-siswa" class="tab-content">
+                <div class="card">
+                    <h2>Data Siswa & Berkas Dokumen</h2>
+
+                    <!-- ADMIN CONTROLS FOR CUSTOM FIELDS -->
+                    <div id="admin-custom-field-box" class="admin-box hidden">
+                        <h3>🛠️ [Admin] Kelola Fitur / Kolom Data Siswa</h3>
+                        <p style="font-size: 12px; color: var(--text-gray); margin-bottom: 10px;">Tambah atau hapus fitur kolom data siswa secara dinamis:</p>
+                        <div style="display:flex; gap:10px;">
+                            <input type="text" id="new-custom-field-name" placeholder="Nama Fitur Kolom Baru (misal: No Telp Wali, Golongan Darah)...">
+                            <button onclick="addCustomSiswaField()">+ Tambah Fitur Kolom</button>
+                        </div>
+                        <div id="custom-fields-list" style="margin-top: 10px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+                    </div>
+
+                    <!-- ADMIN FORM TAMBAH/EDIT SISWA -->
+                    <div id="admin-siswa-controls" class="admin-box hidden">
+                        <h3 id="form-siswa-title">➕ [Admin] Tambah Data Siswa Baru</h3>
+                        <form id="form-siswa" onsubmit="saveSiswaData(event)">
+                            <input type="hidden" id="siswa-edit-key">
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                                <div><label>Nama Siswa:</label><input type="text" id="siswa-nama" required></div>
+                                <div><label>Kelas:</label><input type="text" id="siswa-kelas" placeholder="Contoh: Inklusi A" required></div>
+                                <div><label>Jenis Kekhususan:</label><input type="text" id="siswa-khusus" required></div>
+                                
+                                <div>
+                                    <label>Pas Foto (Foto):</label>
+                                    <input type="file" accept="image/*" id="siswa-foto-file">
+                                </div>
+                                <div>
+                                    <label>Kartu Keluarga KK (Foto/PDF/Word):</label>
+                                    <input type="file" accept="image/*,.pdf,.doc,.docx" id="siswa-kk-file">
+                                </div>
+                                <div>
+                                    <label>Akta Kelahiran (Foto/PDF/Word):</label>
+                                    <input type="file" accept="image/*,.pdf,.doc,.docx" id="siswa-akta-file">
+                                </div>
+                                <div>
+                                    <label>KTP Orang Tua (Foto/PDF/Word):</label>
+                                    <input type="file" accept="image/*,.pdf,.doc,.docx" id="siswa-ktp-file">
+                                </div>
+                                <div>
+                                    <label>Hasil Assessment (Foto/PDF/Word):</label>
+                                    <input type="file" accept="image/*,.pdf,.doc,.docx" id="siswa-assessment-file">
+                                </div>
+                                <div>
+                                    <label>Status SPP & Pembayaran (Bulan/Tahun):</label>
+                                    <input type="text" id="siswa-spp" placeholder="Contoh: Lunas - Agustus 2026">
+                                </div>
+                            </div>
+
+                            <div id="dynamic-fields-input-container" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px;"></div>
+
+                            <button type="submit" style="margin-top:10px;">Simpan Data Siswa</button>
+                            <button type="button" class="btn-warning" onclick="resetSiswaForm()" style="margin-top:10px;">Batal Edit</button>
+                        </form>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr id="thead-siswa-row">
+                                    <th>Pas Foto</th>
+                                    <th>Nama Siswa</th>
+                                    <th>Kelas</th>
+                                    <th>Kekhususan</th>
+                                    <th>Berkas Dokumen</th>
+                                    <th>SPP & Pembayaran</th>
+                                    <th class="admin-only-col">Aksi (Admin)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-siswa"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ABSEN GURU -->
+            <div id="tab-absen-guru" class="tab-content">
+                <div class="card">
+                    <h2>Absensi Guru</h2>
+                    
+                    <div id="guru-self-absen-box" class="admin-box">
+                        <h3>Input Absen Guru</h3>
+                        <p style="font-size:12px; color:var(--text-gray); margin-bottom:10px;">Nama Akun: <b id="absen-guru-account-name">-</b> | Tanggal: <b id="absen-guru-date-display">-</b></p>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <select id="guru-absen-status" style="width: 200px; margin-bottom:0;">
+                                <option value="Hadir">Hadir</option>
+                                <option value="Izin">Izin</option>
+                                <option value="Sakit">Sakit</option>
+                                <option value="Cuti">Cuti</option>
+                            </select>
+                            <button onclick="submitAbsenGuru()">Kirim Absensi Saya</button>
+                        </div>
+                    </div>
+
+                    <div id="admin-add-absen-guru" class="admin-box hidden">
+                        <h3>➕ [Admin] Tambah Manual Absen Guru</h3>
+                        <div style="display:flex; gap:10px;">
+                            <input type="text" id="admin-guru-nama" placeholder="Nama Guru...">
+                            <select id="admin-guru-status">
+                                <option value="Hadir">Hadir</option>
+                                <option value="Izin">Izin</option>
+                                <option value="Sakit">Sakit</option>
+                                <option value="Cuti">Cuti</option>
+                            </select>
+                            <button onclick="adminSaveAbsenGuru()">Simpan Absen Guru</button>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal & Waktu</th>
+                                <th>Nama Guru</th>
+                                <th>Status</th>
+                                <th class="admin-only-col">Aksi (Admin)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-absen-guru"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: ABSEN SISWA -->
+            <div id="tab-absen-siswa" class="tab-content">
+                <div class="card">
+                    <h2>Absensi Siswa</h2>
+
+                    <div id="input-absen-siswa-box" class="admin-box">
+                        <h3>Input Absen Siswa</h3>
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                            <div>
+                                <label>Pilih Siswa:</label>
+                                <select id="select-absen-siswa" onchange="autoFillKhususAbsen()"></select>
+                            </div>
+                            <div>
+                                <label>Jenis Kekhususan (Otomatis):</label>
+                                <input type="text" id="absen-siswa-khusus" readonly>
+                            </div>
+                            <div>
+                                <label>Status Kehadiran:</label>
+                                <select id="absen-siswa-status">
+                                    <option value="Hadir">Hadir</option>
+                                    <option value="Izin">Izin</option>
+                                    <option value="Sakit">Sakit</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="submitAbsenSiswa()" style="margin-top:10px;">Simpan Absen Siswa</button>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal & Waktu</th>
+                                <th>Nama Siswa</th>
+                                <th>Jenis Kekhususan</th>
+                                <th>Status Kehadiran</th>
+                                <th class="admin-only-col">Aksi (Admin)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-absen-siswa"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 5: INPUT LAPORAN (GURU & ADMIN) -->
+            <div id="tab-input-laporan" class="tab-content">
+                <div class="card">
+                    <h2>Input Laporan Perkembangan Siswa</h2>
+
+                    <div id="admin-laporan-config-box" class="admin-box hidden">
+                        <h3>🛠️ [Admin] Kelola Pengaturan Isi Fitur Input Laporan</h3>
+                        <p style="font-size:12px; color:var(--text-gray);">Sebagai Admin, Anda dapat mengedit struktur atau menambah kolom isian khusus untuk Laporan jika diperlukan.</p>
+                    </div>
+                    
+                    <form id="form-input-laporan" onsubmit="saveInputLaporan(event)">
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+                            <div>
+                                <label>Nama Guru (Otomatis):</label>
+                                <input type="text" id="lap-nama-guru" readonly>
+                            </div>
+                            <div>
+                                <label>Pilih Siswa:</label>
+                                <select id="lap-select-siswa" onchange="autoFillInputLaporanSiswa()" required></select>
+                            </div>
+                            <div>
+                                <label>Kelas (Otomatis):</label>
+                                <input type="text" id="lap-kelas-siswa" readonly>
+                            </div>
+                            <div>
+                                <label>Jenis Kekhususan (Otomatis):</label>
+                                <input type="text" id="lap-khusus-siswa" readonly>
+                            </div>
+                            <div>
+                                <label>Tanggal (Otomatis):</label>
+                                <input type="text" id="lap-tanggal" readonly>
+                            </div>
+                        </div>
+
+                        <label style="margin-top:10px; display:block;">Catatan Hasil Assessment / Perkembangan:</label>
+                        <textarea id="lap-catatan-assessment" rows="3" required></textarea>
+
+                        <label>Tujuan Pembelajaran:</label>
+                        <input type="text" id="lap-tujuan-pembelajaran" required>
+
+                        <label>Aktivitas Yang Dilakukan:</label>
+                        <textarea id="lap-aktivitas" rows="2" required></textarea>
+
+                        <label>Dokumentasi (Kamera / Upload Foto):</label>
+                        <input type="file" id="lap-foto-file" accept="image/*" capture="environment">
+
+                        <label>Catatan Tambahan:</label>
+                        <textarea id="lap-catatan-tambahan" rows="2"></textarea>
+
+                        <button type="submit" class="btn-success" style="margin-top:10px;">💾 Simpan Laporan</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 6: REKAPAN LAPORAN -->
+            <div id="tab-rekapan" class="tab-content">
+                <div class="card">
+                    <h2>Rekapan Laporan Siswa</h2>
+                    <p style="font-size:13px; color:var(--text-gray); margin-bottom: 12px;">Pilih filter berdasarkan nama siswa:</p>
+                    
+                    <div class="student-filter-grid" id="rekapan-student-filters"></div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama Siswa</th>
+                                <th>Guru</th>
+                                <th>Perkembangan</th>
+                                <th>Tujuan</th>
+                                <th>Aktivitas</th>
+                                <th>Dokumentasi</th>
+                                <th class="admin-only-col">Aksi (Admin)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-rekapan"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 7: DOWNLOAD LAPORAN -->
+            <div id="tab-download-laporan" class="tab-content">
+                <div class="card">
+                    <h2>Download Laporan Gabungan (PDF / Word)</h2>
+                    <p style="font-size: 13px; color: var(--text-gray); margin-bottom: 16px;">Unduh Laporan Absensi dan Rekapan Laporan Perkembangan terpadu per nama siswa.</p>
+
+                    <div id="download-student-cards-container"></div>
+                </div>
+            </div>
+
+            <!-- TAB 8: KELOLA AKUN (MATRIKS LENGKAP - ADMIN ONLY) -->
+            <div id="tab-kelola-akun" class="tab-content">
+                <div class="card">
+                    <h2>[Admin Only] Kelola Akun, Pengaturan Logo & Hak Akses</h2>
+                    
+                    <!-- ADMIN LOGO CHANGER -->
+                    <div class="admin-box">
+                        <h3>🖼️ Ganti Logo Sistem / Aplikasi</h3>
+                        <p style="font-size:12px; color:var(--text-gray); margin-bottom:8px;">Admin dapat mengunggah foto logo baru untuk sistem web:</p>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <input type="file" id="admin-logo-file" accept="image/*" style="margin-bottom:0;">
+                            <button onclick="saveSystemLogo()">Upload Logo Baru</button>
+                        </div>
+                    </div>
+
+                    <form id="form-user" onsubmit="handleSaveUser(event)" style="background:#fff; border:1px solid var(--border-color); padding:20px; border-radius:12px; margin-bottom:20px;">
+                        <input type="hidden" id="user-edit-key">
+                        <h3 style="font-size:15px; margin-bottom:12px;" id="form-user-title">➕ Tambah Pengguna Baru</h3>
+                        
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                            <div><label>ID / Username:</label><input type="text" id="input-username" placeholder="Masukkan Username..." required></div>
+                            <div><label>Nama Lengkap:</label><input type="text" id="input-name" placeholder="Nama Lengkap..." required></div>
+                            <div>
+                                <label>Role / Peran:</label>
+                                <select id="input-role">
+                                    <option value="guru">Guru</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="ortu">Orang Tua</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- MATRIKS AKSES -->
+                        <div class="access-matrix-box">
+                            <span class="access-section-title">1. Pembatasan Akses Fitur / Menu Web:</span>
+                            <div class="matrix-grid">
+                                <label class="matrix-item"><input type="checkbox" id="perm-beranda" checked> Beranda</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-data-siswa"> Data Siswa</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-absen-guru"> Absen Guru</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-absen-siswa"> Absen Siswa</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-input-laporan"> Input Laporan</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-rekapan"> Rekapan Laporan</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-download-laporan"> Download Laporan</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-tata-letak"> Tata Letak</label>
+                                <label class="matrix-item"><input type="checkbox" id="perm-kelola-akun"> Kelola Akun</label>
+                            </div>
+
+                            <span class="access-section-title">2. Pembatasan Akses Siswa Spesifik (Daftar Siswa Terintegrasi):</span>
+                            <div class="matrix-grid" id="student-access-checkboxes"></div>
+                        </div>
+
+                        <button type="submit" class="btn-success">💾 Simpan Akun & Hak Akses</button>
+                        <button type="button" class="btn-warning" onclick="resetUserForm()">Batal</button>
+                    </form>
+
+                    <h3>Daftar Pengguna Sistem</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Nama Lengkap</th>
+                                <th>Role</th>
+                                <th>Akses Fitur Menu</th>
+                                <th>Akses Data Siswa</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-users"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 9: TATA LETAK (ADMIN ONLY) -->
+            <div id="tab-tata-letak" class="tab-content">
+                <div class="card">
+                    <h2>[Admin Only] Pengaturan Tata Letak & Tampilan Web</h2>
+                    
+                    <label>Ubah Warna Utama Sistem (Primary Color):</label>
+                    <input type="color" id="theme-color-picker" value="#ff5e84" onchange="changePrimaryColor(this.value)">
+
+                    <label style="margin-top:10px; display:block;">Jenis Font Web:</label>
+                    <select id="font-picker" onchange="changeFontType(this.value)">
+                        <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+                        <option value="'Segoe UI', sans-serif">Segoe UI</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                    </select>
+
+                    <hr style="margin:20px 0;">
+                    <h3>Edit Tampilan Halaman Login Awal</h3>
+                    <label>Judul Utama Login:</label>
+                    <input type="text" id="edit-login-title" value="Sekolah Inklusi">
+                    <label>Sub-Judul Login:</label>
+                    <input type="text" id="edit-login-subtitle" value="Tri Narapati - Portal System">
+                    <button onclick="saveLoginConfig()">Simpan Tampilan Login</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL EDIT PROFIL USER -->
+    <div id="modal-profile" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:none; justify-content:center; align-items:center; z-index:999;">
+        <div class="card" style="width:380px; margin-bottom:0;">
+            <h3>Edit Profil Saya</h3>
+            <form onsubmit="saveUserProfile(event)">
+                <label style="margin-top:10px; display:block;">Nama Lengkap:</label>
+                <input type="text" id="profile-edit-name" required>
+                
+                <label>Foto Profil (Upload Gambar Baru):</label>
+                <input type="file" id="profile-edit-photo" accept="image/*">
+                
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                    <button type="button" class="btn-secondary" onclick="closeProfileModal()">Batal</button>
+                    <button type="submit">Simpan Profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // GLOBAL DATA STATES
+        let appLogo = "https://via.placeholder.com/50/ff5e84/ffffff?text=TN";
+
+        let homeContent = {
+            title: "Selamat Datang! 💕",
+            desc: "Portal Resmi Sistem Informasi Sekolah Inklusi Tri Narapati.",
+            img: "https://via.placeholder.com/150/ff5e84/ffffff?text=Tri+Narapati"
+        };
+
+        let loginConfig = { title: "Sekolah Inklusi", subtitle: "Tri Narapati - Portal System" };
+
+        let customSiswaFields = ["No Telepon Ortu"];
+
+        let dataSiswaList = [
+            {
+                nama: "Kaesar", kelas: "Inklusi A", khusus: "Autisme",
+                foto: "https://via.placeholder.com/100?text=Kaesar",
+                kk: "#", akta: "#", ktp: "#", assessment: "#",
+                spp: "Lunas - Agustus 2026",
+                customData: { "No Telepon Ortu": "08123456789" }
+            },
+            {
+                nama: "Evelyn", kelas: "Inklusi B", khusus: "ADHD",
+                foto: "https://via.placeholder.com/100?text=Evelyn",
+                kk: "#", akta: "#", ktp: "#", assessment: "#",
+                spp: "Lunas - Agustus 2026",
+                customData: { "No Telepon Ortu": "08987654321" }
+            }
+        ];
+
+        // HANYA AKUN ADMIN PERTAMA
+        let users = {
+            'admin': { 
+                name: 'Administrator Super', 
+                role: 'admin', 
+                photo: 'https://via.placeholder.com/100?text=Admin',
+                permissions: ['beranda', 'data-siswa', 'absen-guru', 'absen-siswa', 'input-laporan', 'rekapan', 'download-laporan', 'kelola-akun', 'tata-letak'], 
+                allowedStudents: ['ALL'] 
+            }
+        };
+
+        let dbAbsenGuru = [
+            { id: 1, datetime: '01/08/2026 07:30', nama: 'Administrator Super', status: 'Hadir' }
+        ];
+
+        let dbAbsenSiswa = [
+            { id: 1, datetime: '01/08/2026 08:00', nama: 'Kaesar', khusus: 'Autisme', status: 'Hadir' }
+        ];
+
+        let dbLaporan = [
+            { id: 1, guru: 'Administrator Super', nama: 'Kaesar', kelas: 'Inklusi A', khusus: 'Autisme', tanggal: '01/08/2026', catatanAssessment: 'Membaik dan fokus', tujuanPembelajaran: 'Sensorik Motorik', aktivitas: 'Melatih konsentrasi warna', foto: 'https://via.placeholder.com/100', catatanTambahan: 'Sangat kooperatif' }
+        ];
+
+        let currentSession = null;
+        let selectedStudentFilter = 'ALL';
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                if(!file) resolve(null);
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = err => reject(err);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // LOGIN SYSTEM
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const uname = document.getElementById('username').value.trim();
+            if (users[uname]) {
+                currentSession = { username: uname, ...users[uname] };
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-screen').classList.remove('hidden');
+                initDashboard();
+            } else {
+                alert('ID / Username tidak ditemukan! Hubungi Admin.');
+            }
+        });
+
+        function initDashboard() {
+            updateProfileUIHeader();
+
+            const isAdmin = currentSession.role === 'admin';
+            document.querySelectorAll('.admin-box').forEach(el => isAdmin ? el.classList.remove('hidden') : el.classList.add('hidden'));
+            document.querySelectorAll('.admin-only-col').forEach(el => isAdmin ? el.classList.remove('hidden') : el.classList.add('hidden'));
+
+            if (currentSession.role === 'guru' || isAdmin) {
+                document.getElementById('guru-self-absen-box').classList.remove('hidden');
+                document.getElementById('absen-guru-account-name').innerText = currentSession.name;
+                document.getElementById('absen-guru-date-display').innerText = new Date().toLocaleDateString('id-ID');
+            } else {
+                document.getElementById('guru-self-absen-box').classList.add('hidden');
+            }
+
+            renderSidebarMenu();
+            renderBeranda();
+            renderCustomFieldsUI();
+            renderSiswaTable();
+            renderAbsenGuru();
+            renderAbsenSiswaOptions();
+            renderAbsenSiswa();
+            renderInputLaporanForm();
+            renderRekapanFilters();
+            renderRekapanLaporan();
+            renderDownloadLaporanTab();
+            if(isAdmin) renderUserTable();
+
+            showTab('tab-beranda');
+        }
+
+        function updateProfileUIHeader() {
+            document.getElementById('top-user-name').innerText = currentSession.name;
+            document.getElementById('user-display-name').innerText = currentSession.name;
+            document.getElementById('user-display-role').innerText = currentSession.role.toUpperCase();
+            document.getElementById('user-display-photo').src = currentSession.photo || 'https://via.placeholder.com/100';
+            document.getElementById('app-logo-display').src = appLogo;
+        }
+
+        // PROFIL AKUN
+        function openProfileModal() {
+            document.getElementById('profile-edit-name').value = currentSession.name;
+            document.getElementById('modal-profile').style.display = 'flex';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('modal-profile').style.display = 'none';
+        }
+
+        async function saveUserProfile(e) {
+            e.preventDefault();
+            const newName = document.getElementById('profile-edit-name').value.trim();
+            const photoFile = document.getElementById('profile-edit-photo').files[0];
+
+            if(newName) currentSession.name = newName;
+            if(photoFile) {
+                currentSession.photo = await readFileAsDataURL(photoFile);
+            }
+
+            users[currentSession.username].name = currentSession.name;
+            users[currentSession.username].photo = currentSession.photo;
+
+            updateProfileUIHeader();
+            closeProfileModal();
+            alert('✅ Profil Berhasil Diperbarui!');
+        }
+
+        // GANTI LOGO SISTEM (ADMIN)
+        async function saveSystemLogo() {
+            const logoFile = document.getElementById('admin-logo-file').files[0];
+            if(logoFile) {
+                appLogo = await readFileAsDataURL(logoFile);
+                document.getElementById('app-logo-display').src = appLogo;
+                alert('✅ Logo Sistem Berhasil Diperbarui!');
+            }
+        }
+
+        // SIDEBAR
+        function renderSidebarMenu() {
+            const container = document.getElementById('sidebar-menu-list');
+            container.innerHTML = '';
+            const p = currentSession.permissions;
+
+            const menuMap = [
+                { key: 'beranda', label: 'Beranda', icon: 'fa-house', tab: 'tab-beranda' },
+                { key: 'data-siswa', label: 'Data Siswa', icon: 'fa-user-group', tab: 'tab-data-siswa' },
+                { key: 'absen-guru', label: 'Absen Guru', icon: 'fa-clipboard-user', tab: 'tab-absen-guru' },
+                { key: 'absen-siswa', label: 'Absen Siswa', icon: 'fa-user-check', tab: 'tab-absen-siswa' },
+                { key: 'input-laporan', label: 'Input Laporan', icon: 'fa-file-pen', tab: 'tab-input-laporan' },
+                { key: 'rekapan', label: 'Rekapan Laporan', icon: 'fa-chart-line', tab: 'tab-rekapan' },
+                { key: 'download-laporan', label: 'Download Laporan', icon: 'fa-file-arrow-down', tab: 'tab-download-laporan' },
+                { key: 'kelola-akun', label: 'Kelola Akun', icon: 'fa-user-gear', tab: 'tab-kelola-akun' },
+                { key: 'tata-letak', label: 'Tata Letak', icon: 'fa-sliders', tab: 'tab-tata-letak' }
+            ];
+
+            menuMap.forEach(item => {
+                if (p.includes(item.key)) {
+                    container.innerHTML += `
+                        <div class="menu-item" id="nav-${item.tab}" onclick="showTab('${item.tab}')">
+                            <i class="fa-solid ${item.icon}"></i> ${item.label}
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) activeNav.classList.add('active');
+        }
+
+        function getAccessibleStudents() {
+            if (currentSession.allowedStudents.includes('ALL')) return dataSiswaList.map(s => s.nama);
+            return currentSession.allowedStudents;
+        }
+
+        // BERANDA
+        function renderBeranda() {
+            document.getElementById('home-title').innerText = homeContent.title;
+            document.getElementById('home-desc').innerText = homeContent.desc;
+            document.getElementById('home-img').src = homeContent.img;
+
+            document.getElementById('edit-home-title').value = homeContent.title;
+            document.getElementById('edit-home-desc').value = homeContent.desc;
+        }
+
+        async function saveHomeContent() {
+            homeContent.title = document.getElementById('edit-home-title').value;
+            homeContent.desc = document.getElementById('edit-home-desc').value;
+
+            const fileInp = document.getElementById('edit-home-img-file');
+            if (fileInp.files && fileInp.files[0]) {
+                homeContent.img = await readFileAsDataURL(fileInp.files[0]);
+            }
+
+            renderBeranda();
+            alert('✅ Beranda Berhasil Diperbarui!');
+        }
+
+        // CUSTOM FIELDS DATA SISWA
+        function renderCustomFieldsUI() {
+            const listDiv = document.getElementById('custom-fields-list');
+            const formDiv = document.getElementById('dynamic-fields-input-container');
+            listDiv.innerHTML = '';
+            formDiv.innerHTML = '';
+
+            customSiswaFields.forEach((fieldName, index) => {
+                listDiv.innerHTML += `
+                    <span style="background:#e2e8f0; padding:4px 10px; border-radius:20px; font-size:12px;">
+                        ${fieldName} <i class="fa-solid fa-xmark" style="color:red; cursor:pointer;" onclick="removeCustomSiswaField(${index})"></i>
+                    </span>
+                `;
+                formDiv.innerHTML += `
+                    <div>
+                        <label>${fieldName}:</label>
+                        <input type="text" class="custom-field-input" data-fieldname="${fieldName}">
+                    </div>
+                `;
+            });
+        }
+
+        function addCustomSiswaField() {
+            const val = document.getElementById('new-custom-field-name').value.trim();
+            if(val && !customSiswaFields.includes(val)) {
+                customSiswaFields.push(val);
+                document.getElementById('new-custom-field-name').value = '';
+                renderCustomFieldsUI();
+                renderSiswaTable();
+            }
+        }
+
+        function removeCustomSiswaField(index) {
+            customSiswaFields.splice(index, 1);
+            renderCustomFieldsUI();
+            renderSiswaTable();
+        }
+
+        // DATA SISWA
+        function renderSiswaTable() {
+            const trHeader = document.getElementById('thead-siswa-row');
+            trHeader.innerHTML = `
+                <th>Pas Foto</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>Kekhususan</th>
+                <th>Berkas Dokumen</th>
+                <th>SPP & Pembayaran</th>
+            `;
+            customSiswaFields.forEach(f => {
+                trHeader.innerHTML += `<th>${f}</th>`;
+            });
+            trHeader.innerHTML += `<th class="admin-only-col">Aksi (Admin)</th>`;
+
+            const tbody = document.getElementById('tbody-siswa');
+            tbody.innerHTML = '';
+            const accessible = getAccessibleStudents();
+
+            dataSiswaList.filter(s => accessible.includes(s.nama)).forEach((s, index) => {
+                const isAdmin = currentSession.role === 'admin';
+                let customColsHTML = '';
+                customSiswaFields.forEach(f => {
+                    customColsHTML += `<td>${(s.customData && s.customData[f]) ? s.customData[f] : '-'}</td>`;
+                });
+
+                tbody.innerHTML += `<tr>
+                    <td><img src="${s.foto}" class="preview-img-thumb"></td>
+                    <td><b>${s.nama}</b></td>
+                    <td>${s.kelas}</td>
+                    <td>${s.khusus}</td>
+                    <td>
+                        <small>
+                            <b>KK:</b> <a class="file-link" href="${s.kk}" target="_blank">Lihat Dokumen</a>
+                            <b>Akta:</b> <a class="file-link" href="${s.akta}" target="_blank">Lihat Dokumen</a>
+                            <b>KTP:</b> <a class="file-link" href="${s.ktp}" target="_blank">Lihat Dokumen</a>
+                            <b>Assessment:</b> <a class="file-link" href="${s.assessment}" target="_blank">Lihat Dokumen</a>
+                        </small>
+                    </td>
+                    <td><b>${s.spp}</b></td>
+                    ${customColsHTML}
+                    ${isAdmin ? `<td>
+                        <button class="btn-sm btn-warning" onclick="editSiswa(${index})">Edit</button>
+                        <button class="btn-sm btn-danger" onclick="deleteSiswa(${index})">Hapus</button>
+                    </td>` : ''}
+                </tr>`;
+            });
+        }
+
+        async function saveSiswaData(e) {
+            e.preventDefault();
+            const editKey = document.getElementById('siswa-edit-key').value;
+            
+            const fotoFile = document.getElementById('siswa-foto-file').files[0];
+            const kkFile = document.getElementById('siswa-kk-file').files[0];
+            const aktaFile = document.getElementById('siswa-akta-file').files[0];
+            const ktpFile = document.getElementById('siswa-ktp-file').files[0];
+            const assFile = document.getElementById('siswa-assessment-file').files[0];
+
+            let fotoUrl = fotoFile ? await readFileAsDataURL(fotoFile) : (editKey !== "" ? dataSiswaList[editKey].foto : 'https://via.placeholder.com/100');
+            let kkUrl = kkFile ? await readFileAsDataURL(kkFile) : (editKey !== "" ? dataSiswaList[editKey].kk : '#');
+            let aktaUrl = aktaFile ? await readFileAsDataURL(aktaFile) : (editKey !== "" ? dataSiswaList[editKey].akta : '#');
+            let ktpUrl = ktpFile ? await readFileAsDataURL(ktpFile) : (editKey !== "" ? dataSiswaList[editKey].ktp : '#');
+            let assUrl = assFile ? await readFileAsDataURL(assFile) : (editKey !== "" ? dataSiswaList[editKey].assessment : '#');
+
+            let customObj = {};
+            document.querySelectorAll('.custom-field-input').forEach(inp => {
+                customObj[inp.dataset.fieldname] = inp.value;
+            });
+
+            const payload = {
+                nama: document.getElementById('siswa-nama').value,
+                kelas: document.getElementById('siswa-kelas').value,
+                khusus: document.getElementById('siswa-khusus').value,
+                foto: fotoUrl, kk: kkUrl, akta: aktaUrl, ktp: ktpUrl, assessment: assUrl,
+                spp: document.getElementById('siswa-spp').value || 'Belum Lunas',
+                customData: customObj
+            };
+
+            if (editKey !== "") { dataSiswaList[editKey] = payload; } 
+            else { dataSiswaList.push(payload); }
+
+            alert('✅ Data Siswa Berhasil Disimpan!');
+            resetSiswaForm();
+            syncAllStudentData();
+        }
+
+        function editSiswa(index) {
+            const s = dataSiswaList[index];
+            document.getElementById('siswa-edit-key').value = index;
+            document.getElementById('siswa-nama').value = s.nama;
+            document.getElementById('siswa-kelas').value = s.kelas;
+            document.getElementById('siswa-khusus').value = s.khusus;
+            document.getElementById('siswa-spp').value = s.spp;
+
+            document.querySelectorAll('.custom-field-input').forEach(inp => {
+                inp.value = (s.customData && s.customData[inp.dataset.fieldname]) ? s.customData[inp.dataset.fieldname] : '';
+            });
+
+            document.getElementById('form-siswa-title').innerText = '🛠️ [Admin] Edit Data Siswa';
+        }
+
+        function deleteSiswa(index) {
+            if (confirm('Hapus data siswa ini? Nama siswa akan terhapus secara otomatis dari seluruh fitur.')) {
+                dataSiswaList.splice(index, 1);
+                syncAllStudentData();
+            }
+        }
+
+        function resetSiswaForm() {
+            document.getElementById('form-siswa').reset();
+            document.getElementById('siswa-edit-key').value = '';
+            document.getElementById('form-siswa-title').innerText = '➕ [Admin] Tambah Data Siswa Baru';
+        }
+
+        // SINKRONISASI OTOMATIS DATA SISWA KE SELURUH FITUR
+        function syncAllStudentData() {
+            renderSiswaTable();
+            renderAbsenSiswaOptions();
+            renderAbsenSiswa();
+            renderInputLaporanForm();
+            renderRekapanFilters();
+            renderRekapanLaporan();
+            renderDownloadLaporanTab();
+            if(currentSession.role === 'admin') renderUserTable();
+        }
+
+        // ABSEN GURU
+        function renderAbsenGuru() {
+            const tbody = document.getElementById('tbody-absen-guru');
+            tbody.innerHTML = '';
+            const isAdmin = currentSession.role === 'admin';
+
+            dbAbsenGuru.forEach((g, index) => {
+                tbody.innerHTML += `<tr>
+                    <td>${g.datetime}</td>
+                    <td><b>${g.nama}</b></td>
+                    <td>${g.status}</td>
+                    ${isAdmin ? `<td><button class="btn-sm btn-danger" onclick="deleteAbsenGuru(${index})">Hapus</button></td>` : ''}
+                </tr>`;
+            });
+        }
+
+        function submitAbsenGuru() {
+            const status = document.getElementById('guru-absen-status').value;
+            const now = new Date().toLocaleString('id-ID');
+            dbAbsenGuru.push({ id: Date.now(), datetime: now, nama: currentSession.name, status: status });
+            alert('✅ Absen Guru Disimpan!');
+            renderAbsenGuru();
+        }
+
+        function adminSaveAbsenGuru() {
+            const nama = document.getElementById('admin-guru-nama').value;
+            const status = document.getElementById('admin-guru-status').value;
+            if(!nama) return alert('Nama guru wajib diisi');
+            dbAbsenGuru.push({ id: Date.now(), datetime: new Date().toLocaleString('id-ID'), nama, status });
+            renderAbsenGuru();
+            document.getElementById('admin-guru-nama').value = '';
+        }
+
+        function deleteAbsenGuru(index) {
+            if (confirm('Hapus entri absen guru?')) { dbAbsenGuru.splice(index, 1); renderAbsenGuru(); }
+        }
+
+        // ABSEN SISWA
+        function renderAbsenSiswaOptions() {
+            const select = document.getElementById('select-absen-siswa');
+            select.innerHTML = '<option value="">-- Pilih Siswa --</option>';
+            getAccessibleStudents().forEach(s => select.innerHTML += `<option value="${s}">${s}</option>`);
+        }
+
+        function autoFillKhususAbsen() {
+            const val = document.getElementById('select-absen-siswa').value;
+            const s = dataSiswaList.find(x => x.nama === val);
+            document.getElementById('absen-siswa-khusus').value = s ? s.khusus : '';
+        }
+
+        function renderAbsenSiswa() {
+            const tbody = document.getElementById('tbody-absen-siswa');
+            tbody.innerHTML = '';
+            const accessible = getAccessibleStudents();
+            const isAdmin = currentSession.role === 'admin';
+
+            dbAbsenSiswa.filter(a => accessible.includes(a.nama)).forEach((a, index) => {
+                tbody.innerHTML += `<tr>
+                    <td>${a.datetime}</td>
+                    <td><b>${a.nama}</b></td>
+                    <td>${a.khusus}</td>
+                    <td><b>${a.status}</b></td>
+                    ${isAdmin ? `<td><button class="btn-sm btn-danger" onclick="deleteAbsenSiswa(${index})">Hapus</button></td>` : ''}
+                </tr>`;
+            });
+        }
+
+        function submitAbsenSiswa() {
+            const nama = document.getElementById('select-absen-siswa').value;
+            const khusus = document.getElementById('absen-siswa-khusus').value;
+            const status = document.getElementById('absen-siswa-status').value;
+            if(!nama) return alert('Pilih siswa terlebih dahulu!');
+
+            dbAbsenSiswa.push({ id: Date.now(), datetime: new Date().toLocaleString('id-ID'), nama, khusus, status });
+            alert('✅ Absen Siswa Disimpan!');
+            renderAbsenSiswa();
+        }
+
+        function deleteAbsenSiswa(index) {
+            if(confirm('Hapus absen siswa ini?')) { dbAbsenSiswa.splice(index, 1); renderAbsenSiswa(); }
+        }
+
+        // INPUT LAPORAN
+        function renderInputLaporanForm() {
+            document.getElementById('lap-nama-guru').value = currentSession ? currentSession.name : '';
+            document.getElementById('lap-tanggal').value = new Date().toLocaleDateString('id-ID');
+
+            const select = document.getElementById('lap-select-siswa');
+            select.innerHTML = '<option value="">-- Pilih Siswa --</option>';
+            getAccessibleStudents().forEach(s => select.innerHTML += `<option value="${s}">${s}</option>`);
+        }
+
+        function autoFillInputLaporanSiswa() {
+            const val = document.getElementById('lap-select-siswa').value;
+            const s = dataSiswaList.find(x => x.nama === val);
+            document.getElementById('lap-kelas-siswa').value = s ? s.kelas : '';
+            document.getElementById('lap-khusus-siswa').value = s ? s.khusus : '';
+        }
+
+        async function saveInputLaporan(e) {
+            e.preventDefault();
+            const fotoFile = document.getElementById('lap-foto-file').files[0];
+            let fotoUrl = fotoFile ? await readFileAsDataURL(fotoFile) : 'https://via.placeholder.com/100';
+
+            const payload = {
+                id: Date.now(),
+                guru: document.getElementById('lap-nama-guru').value,
+                nama: document.getElementById('lap-select-siswa').value,
+                kelas: document.getElementById('lap-kelas-siswa').value,
+                khusus: document.getElementById('lap-khusus-siswa').value,
+                tanggal: document.getElementById('lap-tanggal').value,
+                catatanAssessment: document.getElementById('lap-catatan-assessment').value,
+                tujuanPembelajaran: document.getElementById('lap-tujuan-pembelajaran').value,
+                aktivitas: document.getElementById('lap-aktivitas').value,
+                foto: fotoUrl,
+                catatanTambahan: document.getElementById('lap-catatan-tambahan').value
+            };
+
+            dbLaporan.push(payload);
+            alert('✅ Laporan Perkembangan Berhasil Disimpan!');
+            document.getElementById('form-input-laporan').reset();
+            renderInputLaporanForm();
+            renderRekapanLaporan();
+        }
+
+        // REKAPAN LAPORAN
+        function renderRekapanFilters() {
+            const container = document.getElementById('rekapan-student-filters');
+            container.innerHTML = `<button class="filter-btn ${selectedStudentFilter==='ALL'?'active':''}" onclick="filterRekapan('ALL')">Semua Siswa</button>`;
+            
+            getAccessibleStudents().forEach(nama => {
+                const active = selectedStudentFilter === nama ? 'active' : '';
+                container.innerHTML += `<button class="filter-btn ${active}" onclick="filterRekapan('${nama}')">${nama}</button>`;
+            });
+        }
+
+        function filterRekapan(nama) {
+            selectedStudentFilter = nama;
+            renderRekapanFilters();
+            renderRekapanLaporan();
+        }
+
+        function renderRekapanLaporan() {
+            const tbody = document.getElementById('tbody-rekapan');
+            tbody.innerHTML = '';
+            const accessible = getAccessibleStudents();
+            const isAdmin = currentSession.role === 'admin';
+
+            let list = dbLaporan.filter(l => accessible.includes(l.nama));
+            if(selectedStudentFilter !== 'ALL') {
+                list = list.filter(l => l.nama === selectedStudentFilter);
+            }
+
+            list.forEach((l, index) => {
+                tbody.innerHTML += `<tr>
+                    <td>${l.tanggal}</td>
+                    <td><b>${l.nama}</b></td>
+                    <td>${l.guru}</td>
+                    <td>${l.catatanAssessment}</td>
+                    <td>${l.tujuanPembelajaran}</td>
+                    <td>${l.aktivitas}</td>
+                    <td><img src="${l.foto}" class="preview-img-thumb"></td>
+                    ${isAdmin ? `<td><button class="btn-sm btn-danger" onclick="deleteLaporan(${index})">Hapus</button></td>` : ''}
+                </tr>`;
+            });
+        }
+
+        function deleteLaporan(index) {
+            if(confirm('Hapus rekapan laporan ini?')) { dbLaporan.splice(index, 1); renderRekapanLaporan(); }
+        }
+
+        // DOWNLOAD LAPORAN
+        function renderDownloadLaporanTab() {
+            const container = document.getElementById('download-student-cards-container');
+            container.innerHTML = '';
+
+            getAccessibleStudents().forEach(namaSiswa => {
+                container.innerHTML += `
+                    <div class="report-download-card">
+                        <h3>📄 Berkas Laporan Siswa: <b>${namaSiswa}</b></h3>
+                        <p style="font-size:12px; color:var(--text-gray); margin-bottom:10px;">Laporan terpadu mencakup Rekapan Absensi dan Rekapan Laporan Perkembangan Siswa.</p>
+                        <button class="btn-sm btn-success" onclick="downloadReport('${namaSiswa}', 'doc')"><i class="fa-solid fa-file-word"></i> Download Word (.doc)</button>
+                        <button class="btn-sm" onclick="downloadReport('${namaSiswa}', 'pdf')"><i class="fa-solid fa-file-pdf"></i> Download PDF / Cetak</button>
+                    </div>
+                `;
+            });
+        }
+
+        function downloadReport(namaSiswa, format) {
+            const siswaInfo = dataSiswaList.find(s => s.nama === namaSiswa) || { kelas: '-', khusus: '-' };
+            const absensi = dbAbsenSiswa.filter(a => a.nama === namaSiswa);
+            const laporan = dbLaporan.filter(l => l.nama === namaSiswa);
+
+            let htmlContent = `
+                <html>
+                <head>
+                    <title>Laporan_${namaSiswa}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+                        h1, h2, h3 { color: #ff5e84; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
+                        th, td { border: 1px solid #ccc; padding: 8px; font-size: 12px; text-align: left; }
+                        th { background: #f2f2f2; }
+                    </style>
+                </head>
+                <body>
+                    <h1>LAPORAN GABUNGAN SISWA</h1>
+                    <h3>Sekolah Inklusi Tri Narapati</h3>
+                    <hr>
+                    <p><b>Nama Siswa:</b> ${namaSiswa}</p>
+                    <p><b>Kelas:</b> ${siswaInfo.kelas}</p>
+                    <p><b>Jenis Kekhususan:</b> ${siswaInfo.khusus}</p>
+                    <br>
+                    <h2>1. Rekapan Absensi Siswa</h2>
+                    <table>
+                        <thead><tr><th>Tanggal & Waktu</th><th>Status Kehadiran</th></tr></thead>
+                        <tbody>
+                            ${absensi.length ? absensi.map(a => `<tr><td>${a.datetime}</td><td>${a.status}</td></tr>`).join('') : '<tr><td colspan="2">Belum ada data absensi</td></tr>'}
+                        </tbody>
+                    </table>
+
+                    <h2>2. Rekapan Laporan Perkembangan</h2>
+                    <table>
+                        <thead><tr><th>Tanggal</th><th>Guru</th><th>Catatan Perkembangan</th><th>Tujuan Pembelajaran</th><th>Aktivitas</th></tr></thead>
+                        <tbody>
+                            ${laporan.length ? laporan.map(l => `<tr><td>${l.tanggal}</td><td>${l.guru}</td><td>${l.catatanAssessment}</td><td>${l.tujuanPembelajaran}</td><td>${l.aktivitas}</td></tr>`).join('') : '<tr><td colspan="5">Belum ada data laporan</td></tr>'}
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            if (format === 'doc') {
+                const blob = new Blob(['\ufeff' + htmlContent], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${namaSiswa}_Laporan_Gabungan.doc`;
+                a.click();
+            } else {
+                const win = window.open('', '_blank');
+                win.document.write(htmlContent);
+                win.document.close();
+                win.focus();
+                setTimeout(() => { win.print(); }, 500);
+            }
+        }
+
+        // KELOLA AKUN (MATRIKS PEMBATASAN AKSES LENGKAP - ADMIN ONLY)
+        function renderUserTable() {
+            const tbody = document.getElementById('tbody-users');
+            tbody.innerHTML = '';
+            
+            // Sync Checkboxes Siswa Dinamis
+            const chkBox = document.getElementById('student-access-checkboxes');
+            chkBox.innerHTML = `<label class="matrix-item"><input type="checkbox" id="chk-st-all" value="ALL" onchange="toggleAllStudents(this)"> <b>Semua Siswa (ALL)</b></label>`;
+            dataSiswaList.forEach(s => {
+                chkBox.innerHTML += `<label class="matrix-item"><input type="checkbox" class="chk-student-perm" value="${s.nama}"> ${s.nama}</label>`;
+            });
+
+            for (let uname in users) {
+                const u = users[uname];
+                tbody.innerHTML += `<tr>
+                    <td><code>${uname}</code></td>
+                    <td><b>${u.name}</b></td>
+                    <td><span style="background:#e2e8f0; padding:2px 8px; border-radius:6px;">${u.role.toUpperCase()}</span></td>
+                    <td><small>${u.permissions.join(', ')}</small></td>
+                    <td><small>${u.allowedStudents.join(', ')}</small></td>
+                    <td>
+                        <button class="btn-sm btn-warning" onclick="editUser('${uname}')">Edit</button>
+                        <button class="btn-sm btn-danger" onclick="deleteUser('${uname}')">Hapus</button>
+                    </td>
+                </tr>`;
+            }
+        }
+
+        function toggleAllStudents(master) {
+            document.querySelectorAll('.chk-student-perm').forEach(c => c.checked = master.checked);
+        }
+
+        function handleSaveUser(e) {
+            e.preventDefault();
+            const editKey = document.getElementById('user-edit-key').value;
+            const uname = document.getElementById('input-username').value.trim();
+            const name = document.getElementById('input-name').value.trim();
+            const role = document.getElementById('input-role').value;
+
+            let perms = [];
+            if(document.getElementById('perm-beranda').checked) perms.push('beranda');
+            if(document.getElementById('perm-data-siswa').checked) perms.push('data-siswa');
+            if(document.getElementById('perm-absen-guru').checked) perms.push('absen-guru');
+            if(document.getElementById('perm-absen-siswa').checked) perms.push('absen-siswa');
+            if(document.getElementById('perm-input-laporan').checked) perms.push('input-laporan');
+            if(document.getElementById('perm-rekapan').checked) perms.push('rekapan');
+            if(document.getElementById('perm-download-laporan').checked) perms.push('download-laporan');
+            if(document.getElementById('perm-tata-letak').checked) perms.push('tata-letak');
+            if(document.getElementById('perm-kelola-akun').checked) perms.push('kelola-akun');
+
+            let allowedSt = [];
+            if(document.getElementById('chk-st-all') && document.getElementById('chk-st-all').checked) {
+                allowedSt = ['ALL'];
+            } else {
+                document.querySelectorAll('.chk-student-perm').forEach(c => { if(c.checked) allowedSt.push(c.value); });
+            }
+
+            users[uname] = { 
+                name, role, 
+                photo: (editKey && users[editKey]) ? users[editKey].photo : 'https://via.placeholder.com/100', 
+                permissions: perms, 
+                allowedStudents: allowedSt.length ? allowedSt : ['ALL'] 
+            };
+
+            alert('✅ Akun User & Matriks Akses Berhasil Disimpan!');
+            resetUserForm();
+            renderUserTable();
+        }
+
+        function editUser(uname) {
+            const u = users[uname];
+            document.getElementById('user-edit-key').value = uname;
+            document.getElementById('input-username').value = uname;
+            document.getElementById('input-name').value = u.name;
+            document.getElementById('input-role').value = u.role;
+
+            document.getElementById('perm-beranda').checked = u.permissions.includes('beranda');
+            document.getElementById('perm-data-siswa').checked = u.permissions.includes('data-siswa');
+            document.getElementById('perm-absen-guru').checked = u.permissions.includes('absen-guru');
+            document.getElementById('perm-absen-siswa').checked = u.permissions.includes('absen-siswa');
+            document.getElementById('perm-input-laporan').checked = u.permissions.includes('input-laporan');
+            document.getElementById('perm-rekapan').checked = u.permissions.includes('rekapan');
+            document.getElementById('perm-download-laporan').checked = u.permissions.includes('download-laporan');
+            document.getElementById('perm-tata-letak').checked = u.permissions.includes('tata-letak');
+            document.getElementById('perm-kelola-akun').checked = u.permissions.includes('kelola-akun');
+
+            if(u.allowedStudents.includes('ALL')) {
+                if(document.getElementById('chk-st-all')) document.getElementById('chk-st-all').checked = true;
+                document.querySelectorAll('.chk-student-perm').forEach(c => c.checked = true);
+            } else {
+                if(document.getElementById('chk-st-all')) document.getElementById('chk-st-all').checked = false;
+                document.querySelectorAll('.chk-student-perm').forEach(c => {
+                    c.checked = u.allowedStudents.includes(c.value);
+                });
+            }
+
+            document.getElementById('form-user-title').innerText = `🛠️ Edit Hak Akses User: ${uname}`;
+        }
+
+        function resetUserForm() {
+            document.getElementById('form-user').reset();
+            document.getElementById('user-edit-key').value = '';
+            document.getElementById('form-user-title').innerText = '➕ Tambah Pengguna Baru';
+        }
+
+        function deleteUser(uname) {
+            if (uname === currentSession.username) return alert('Tidak bisa menghapus akun yang sedang login!');
+            if (confirm(`Hapus akun pengguna ${uname}?`)) { delete users[uname]; renderUserTable(); }
+        }
+
+        // TATA LETAK
+        function changePrimaryColor(val) {
+            document.documentElement.style.setProperty('--primary-color', val);
+        }
+
+        function changeFontType(val) {
+            document.documentElement.style.setProperty('--font-family', val);
+        }
+
+        function saveLoginConfig() {
+            loginConfig.title = document.getElementById('edit-login-title').value;
+            loginConfig.subtitle = document.getElementById('edit-login-subtitle').value;
+            document.getElementById('login-title-display').innerText = loginConfig.title;
+            document.getElementById('login-subtitle-display').innerText = loginConfig.subtitle;
+            alert('✅ Tampilan Halaman Login Diperbarui!');
+        }
+
+        function logout() {
+            currentSession = null;
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
